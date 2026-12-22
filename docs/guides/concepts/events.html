@@ -102,20 +102,17 @@
 <p>要从事件中接收数据，只需通过 C# 委托的事件模式进行订阅。</p>
 <p>订阅事件支持命名函数，也支持匿名函数（Lambda 表达式）。</p>
 <h2 id="线程安全性">线程安全性</h2>
-<p>所有的事件都被设计为线程安全的，所有的事件都拥有与网关线程相同的上下文，
-在网关线程之外的任务上同步运行，</p>
-<p>但这样做也会存在副作用，这可能会导致网关现成死锁并终止连接。
-经验之谈，任何耗时超过 3 秒的任务都<strong>不应该</strong>直接在事件上下文中等待，
-而是应该包装在 <code>Task.Run</code> 中执行，或是卸载到另外一个任务中。</p>
-<p>这意味着您不应该在与事件相同的上下文中通过 KOOK 网关请求数据，
-由于网关线程将等待所有被调用的事件处理程序完成，然后才会处理所有来自网关的任何其它数据，
-这将导致一个无法恢复的死锁。</p>
+<p>在默认的 WebSocket 消息队列中，网关会等待当前事件处理程序完成。
+如果处理程序又等待同一网关的下一条消息或按钮点击，双方会一直互相等待。
+请保存处理下一次交互所需的状态，让当前处理程序返回，再由对应的事件继续处理。</p>
+<p><code>KookSocketConfig.HandlerTimeout</code> 默认是 3000 毫秒。超过这个时间后，客户端会记录警告并继续等待。
+对于耗时的工作，建议先复制必要的数据，再交给后台任务或队列处理。</p>
 <div class="WARNING">
 <h5>Warning</h5>
 <p>如果您需要在网关线程之外的上下文中（下以事件处理线程指代）访问 Kook.Net 的缓存实体，可能会遇到线程安全性问题。</p>
 <p>例如，当您在事件处理线程中访问缓存中的某频道实体时，与此同时，如果网关线程正在处理频道删除事件，
 则可能会导致频道实体在缓存中被删除，从而导致事件处理线程中在访问频道实体时可能会抛出异常。</p>
-<p>又如，当您在时间处理线程中访问频道消息时，与此同时，如果消息的作者编辑了该消息文本，网关线程可能会更新该消息实体，
+<p>又如，当您在事件处理线程中访问频道消息时，与此同时，如果消息的作者编辑了该消息文本，网关线程可能会更新该消息实体，
 从而导致事件处理线程中在访问消息实体时可能会取到不正确的消息文本。</p>
 <p>因此建议您<strong>在开启不在网关线程中等待的、可能会访问缓存实体中的数据的事件处理线程前，先将必要数据取值为局部变量，再进行后续操作</strong>。</p>
 <p>相同的问题在队列模式或发布订阅模式下也可能会出现，因此，这些可能会被网关线程更新的数据都应包装为队列或发布订阅事件的参数。</p>
@@ -137,50 +134,46 @@
 两个实体中，前者为发生变更前实体的副本，后者为变更执行完成后的实体。</p>
 <p>此模式通常仅在 <code>EntityUpdated</code> 事件中出现。</p>
 <h3 id="缓存实体">缓存实体</h3>
-<p>具有 <code>Func&lt;Cacheable, Entity, Task&gt;</code> 签名的事件处理程序则通常表示 API
-或网关并未提供实体发生变更前的状态，因此它可以从客户端的缓存中提取或从 API 中下载。</p>
+<p>部分事件使用 <code>Cacheable&lt;TEntity, TId&gt;</code> 传递实体。即使缓存未命中，仍可以读取 <code>Id</code>。
+需要实体时，检查 <code>HasValue</code> 和 <code>Value</code>，或调用 <code>GetOrDownloadAsync()</code> 尝试获取实体。
+例如，<code>MessageUpdated</code> 的前两个参数分别表示编辑前后的消息。编辑前的消息只能从缓存中取得，
+缓存未命中时无法通过下载恢复旧内容。</p>
 <p>有关此对象的更多信息，请参阅 <a class="xref" href="../../api/Kook.Cacheable-2.html">Cacheable</a> 文档。</p>
 <div class="NOTE">
 <h5>Note</h5>
-<p>许多与消息相关的实体（例如：<code>MessageUpdated</code> 和 <code>ReactionAdded</code>）依赖于客户端的消息缓存，
-该特性默认<strong>不启用</strong>，因此，如果您需要使用它，请在 <a class="xref" href="../../api/Kook.WebSocket.KookSocketConfig.html">KookSocketConfig</a>
-中通过设置 <code>MessageCacheSize</code> 的值来启用该消息缓存。</p>
+<p><a class="xref" href="../../api/Kook.WebSocket.KookSocketConfig.html">KookSocketConfig</a> 的 <code>MessageCacheSize</code> 默认为每个服务器文字频道保留 10 条消息。
+设为 0 可关闭消息缓存。私聊频道不缓存消息。</p>
 </div>
 <h2 id="示例">示例</h2>
 <pre><code class="lang-csharp" name="Event Sample">using Kook;
 using Kook.WebSocket;
 
-public class Program
+string? token = Environment.GetEnvironmentVariable(&quot;KookToken&quot;);
+if (string.IsNullOrWhiteSpace(token))
+    throw new InvalidOperationException(&quot;请设置环境变量 KookToken。&quot;);
+
+using KookSocketClient client = new(new KookSocketConfig { MessageCacheSize = 100 });
+client.MessageUpdated += MessageUpdatedAsync;
+client.Ready += () =&gt;
 {
-    private KookSocketClient _client;
-    public static Task Main(string[] args) =&gt; new Program().MainAsync();
-    
-    public async Task MainAsync()
-    {
-        // 如需使用事件中的 Cacheable&lt;IMessage, Guid&gt; 实体，
-        // 您可能需要在客户端配置中启用消息缓存。
-        var _config = new KookSocketConfig { MessageCacheSize = 100 };
-        _client = new KookSocketClient(_config);
+    Console.WriteLine(&quot;Bot 已就绪。&quot;);
+    return Task.CompletedTask;
+};
 
-        await _client.LoginAsync(TokenType.Bot, Environment.GetEnvironmentVariable(&quot;KookToken&quot;));
-        await _client.StartAsync();
+await client.LoginAsync(TokenType.Bot, token);
+await client.StartAsync();
+await Task.Delay(Timeout.Infinite);
 
-        _client.MessageUpdated += MessageUpdated;
-        _client.Ready += () =&gt; 
-        {
-            Console.WriteLine(&quot;Bot is connected!&quot;);
-            return Task.CompletedTask;
-        }
-        
-        await Task.Delay(Timeout.Infinite);
-    }
+static Task MessageUpdatedAsync(Cacheable&lt;IMessage, Guid&gt; before,
+    Cacheable&lt;IMessage, Guid&gt; after, SocketTextChannel channel)
+{
+    // 未命中缓存时，无法从 API 恢复消息编辑前的内容。
+    if (before.Value is { } oldMessage &amp;&amp; after.Value is { } newMessage)
+        Console.WriteLine($&quot;消息 {after.Id} 的内容长度从 {oldMessage.Content.Length} 变为 {newMessage.Content.Length}。&quot;);
+    else
+        Console.WriteLine($&quot;频道 {channel.Id} 中的消息 {after.Id} 已编辑，缓存中没有旧内容。&quot;);
 
-    private async Task MessageUpdated(Cacheable&lt;IMessage, Guid&gt; before, SocketMessage after, ISocketMessageChannel channel)
-    {
-        // 如果没有启用消息缓存，消息下载方法可能会获得与 `after` 完全相同的实体
-        var message = await before.GetOrDownloadAsync();
-        Console.WriteLine($&quot;{message} -&gt; {after}&quot;);
-    }
+    return Task.CompletedTask;
 }
 </code></pre>
 </article>

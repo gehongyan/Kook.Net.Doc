@@ -93,17 +93,13 @@
         <article data-uid="Guides.Mcp.Intro">
 <h1 id="文档-mcp-服务">文档 MCP 服务</h1>
 
-<p>Kook.Net 提供一个 <a href="https://modelcontextprotocol.io/">MCP</a>（Model Context Protocol）服务，
-将本类库的 API 元数据、源码与指南文档暴露给支持 MCP 的 AI 客户端，如各类 AI 编辑器与命令行工具。
-在开发时让 AI 直接查询 Kook.Net 的类型签名、成员、实现源码和概念文档，
-而不必让它凭记忆臆测或翻阅网页。</p>
-<p>该服务随文档站的发布流程一同更新，每当文档站发布新版本，MCP 服务镜像也会重新构建并部署，
-因此它提供的信息与当前文档版本保持一致。</p>
-<p>该服务以 Streamable HTTP 协议对外提供，公开地址为：</p>
+<p>支持 <a href="https://modelcontextprotocol.io/">MCP</a>（Model Context Protocol）的工具可在线查询 Kook.Net 的 API、
+源码和指南。该服务可独立使用，也可配合 <a href="../skill/intro.html">Bot 开发 Skill</a> 编写或调试机器人。</p>
+<p>服务随文档站发布，使用 Streamable HTTP 协议。请将下列地址配置到您的 AI 客户端。</p>
 <pre><code>https://mcp.kooknet.dev/
 </code></pre>
 <h2 id="工具">工具</h2>
-<p>服务内置以下工具，供 AI 客户端调用：</p>
+<p>查询文档无需 Bot 令牌。请使用公开的 API 名称和文档关键词，避免提交密钥、原始日志或私有代码。</p>
 <table>
 <thead>
 <tr>
@@ -134,7 +130,7 @@
 </tr>
 <tr>
 <td><code>read_source_file</code></td>
-<td>按仓库相对路径读取某个源码文件的内容。</td>
+<td>按仓库相对路径读取 <code>src/</code> 下的 <code>.cs</code> 文件。</td>
 </tr>
 <tr>
 <td><code>list_guides</code></td>
@@ -146,13 +142,16 @@
 </tr>
 </tbody>
 </table>
-<p>典型的调用链是：先用 <code>search_docs</code> 或 <code>find_api</code> 定位到目标，拿到 uid 后用 <code>get_api</code>
-查看签名与文档，用 <code>get_type_members</code> 展开成员，再用 <code>get_source</code> 查看实现源码；
-概念性问题则走 <code>list_guides</code> 与 <code>read_guide</code>。</p>
+<p>配置完成后，可以让 AI 执行一次只读查询，确认工具可用。</p>
+<pre><code class="lang-text">请使用 Kook.Net 文档 MCP 的 find_api 搜索 MessageButtonClicked，
+用 get_api 获取频道按钮和私聊按钮两个事件的签名，比较参数类型。
+</code></pre>
+<p>若要了解实现细节，可让 AI 将查询结果中的 uid 传给 <code>get_source</code>。
+阅读指南时，可先用 <code>list_guides</code> 查找相对路径，再用 <code>read_guide</code> 读取原文。</p>
 <div class="NOTE">
 <h5>Note</h5>
 <p>该服务提供的源码包含 internal / private 等非公开可访问性的实现细节，
-方便 AI 理解类库内部行为。这些细节不会出现在公开的 API 文档站上。</p>
+方便 AI 理解类库内部行为。开发 Bot 时，请以项目实际引用版本的公开 API 为准。</p>
 </div>
 <h2 id="配置">配置</h2>
 <p>在支持 MCP 的客户端里添加一个 Streamable HTTP 类型的服务器，指向 <code>https://mcp.kooknet.dev/</code> 即可。</p>
@@ -234,10 +233,8 @@
 </code></pre>
 <p>Windsurf 的远程服务器使用 <code>serverUrl</code> 字段。</p>
 <h3 id="codex">Codex</h3>
-<p>在 <code>~/.codex/config.toml</code> 中添加远程服务器（Codex 使用 TOML 配置）：</p>
+<p>在 <a href="https://developers.openai.com/codex/mcp/">Codex 的配置文件</a> <code>~/.codex/config.toml</code> 中添加远程服务器。</p>
 <pre><code class="lang-toml">[mcp_servers.kook-net-doc]
-enabled = true
-type = &quot;http&quot;
 url = &quot;https://mcp.kooknet.dev/&quot;
 </code></pre>
 <h3 id="gemini-cli">Gemini CLI</h3>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Bot 开发 Skill | Kook.Net 文档 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Bot 开发 Skill | Kook.Net 文档 ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/gehongyan/Kook.Net/blob/master/docs/guides/skill/intro.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo/Logo_Small.png" alt="Kook.Net 文档">
+            Kook.Net 文档
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Guides.Skill.Intro">
+<h1 id="bot-开发-skill">Bot 开发 Skill</h1>
+
+<p><a href="https://github.com/gehongyan/Kook.Net/tree/master/skills/kook-net-bot"><code>kook-net-bot</code></a>
+是一个供 AI 编程工具使用的 <a href="https://agentskills.io/specification">Agent Skill</a>。
+它提供控制台 Bot 模板和专题指南，帮助 AI 根据项目现有的 Kook.Net 版本与代码结构实现命令、卡片交互、权限管理和语音推流等功能。</p>
+<p>Skill 可以独立使用。需要在线核对 API 签名、实现源码和指南时，可搭配<a href="../mcp/intro.html">文档 MCP 服务</a>。
+安装 Skill 和查询文档都不需要 Bot 令牌。Bot 项目本身仍需<a href="../getting_started/installing.html">安装 Kook.Net</a>。</p>
+<h2 id="安装">安装</h2>
+<p>以下三种安装方式任选其一。团队可以将项目级安装的文件纳入版本控制，随代码一起审查更新。</p>
+<h3 id="github-cli推荐">GitHub CLI（推荐）</h3>
+<p>在<strong>自己的 Bot 项目 Git 仓库</strong>中运行 <a href="https://cli.github.com/manual/gh_skill_install"><code>gh skill install</code></a>，
+按提示选择 AI 工具。此方式无需 Node.js。如果 <code>gh</code> 无法识别 <code>skill</code> 子命令，请先<a href="https://cli.github.com/">更新 GitHub CLI</a>。</p>
+<pre><code class="lang-shell">gh skill install gehongyan/Kook.Net kook-net-bot@master
+</code></pre>
+<ul>
+<li><code>@master</code> 指定从仓库的 <code>master</code> 分支安装。省略版本时，GitHub CLI 优先选择最新的带标签发行版。若该发行版尚未包含 Skill，请保留 <code>@master</code>。</li>
+<li>默认安装到当前项目。要在个人的多个项目中使用，可加 <code>--scope user</code>。</li>
+<li>要直接指定工具，可加 <code>--agent codex</code>、<code>--agent claude-code</code> 或 <code>--agent github-copilot</code>。</li>
+</ul>
+<p>例如，将 Skill 安装到 Claude Code 的个人目录时，可以执行以下命令。</p>
+<pre><code class="lang-shell">gh skill install gehongyan/Kook.Net kook-net-bot@master --agent claude-code --scope user
+</code></pre>
+<p>安装前可用 <code>gh skill preview gehongyan/Kook.Net kook-net-bot@master</code> 查看内容，安装后可用 <code>gh skill list</code> 确认安装位置。</p>
+<h3 id="skills-cli">Skills CLI</h3>
+<p>如果已使用 Node.js，也可以在 Bot 项目根目录中运行 <a href="https://github.com/vercel-labs/skills">Skills CLI</a>。</p>
+<pre><code class="lang-shell">npx skills add gehongyan/Kook.Net --skill kook-net-bot
+</code></pre>
+<p>例如，只为当前项目的 Codex 安装时，在命令后加 <code>-a codex</code>。需要在个人的多个项目中使用时，可加 <code>-g</code>。</p>
+<h3 id="手动复制目录">手动复制目录</h3>
+<p>从 Kook.Net 仓库复制完整的 <a href="https://github.com/gehongyan/Kook.Net/tree/master/skills/kook-net-bot"><code>skills/kook-net-bot</code></a>
+文件夹，按所用工具和安装范围选择下表中的一个目标目录。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>当前项目下的目录</th>
+<th>个人目录</th>
+<th>显式调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.openai.com/codex/skills/">Codex</a></td>
+<td><code>.agents/skills/kook-net-bot/</code></td>
+<td><code>~/.agents/skills/kook-net-bot/</code></td>
+<td><code>$kook-net-bot</code></td>
+</tr>
+<tr>
+<td><a href="https://code.claude.com/docs/en/skills">Claude Code</a></td>
+<td><code>.claude/skills/kook-net-bot/</code></td>
+<td><code>~/.claude/skills/kook-net-bot/</code></td>
+<td><code>/kook-net-bot</code></td>
+</tr>
+</tbody>
+</table>
+<p>确认目标目录内直接包含 <code>SKILL.md</code>、<code>references/</code>、<code>assets/</code> 和 <code>agents/</code>。
+若工具未发现 Skill，先检查是否多嵌套了一层 <code>kook-net-bot</code> 目录，再重新打开项目。
+其它支持 Agent Skills 的工具可按其文档指定目录。若工具仅支持引用文件，可让它先读 <code>SKILL.md</code>，再根据相对路径读取相关专题。</p>
+<h2 id="试用">试用</h2>
+<p>在 Codex 中输入以下请求即可试用。使用其它工具时，请换成对应的调用方式。</p>
+<pre><code class="lang-text">$kook-net-bot 请创建一个 .NET 10 控制台 Bot。只响应服务器文字频道内的 !ping，
+忽略机器人消息，用环境变量读取令牌。先编译，不连接 KOOK。
+</code></pre>
+<h3 id="可选-配合文档-mcp-服务">[可选] 配合文档 MCP 服务</h3>
+<p>接入<a href="../mcp/intro.html">文档 MCP 服务</a>后，可以让 AI 先核实事件签名，再修改 Bot 并验证行为。</p>
+<pre><code class="lang-text">$kook-net-bot 请先查看项目引用的 Kook.Net 版本，再用文档 MCP 核对按钮事件的签名。
+在现有命令模块中加一个确认卡片，只允许发起者在五分钟内确认一次。
+请给出重复点击和未授权点击的测试结果，不向真实频道发送消息。
+</code></pre>
+<h2 id="更新">更新</h2>
+<table>
+<thead>
+<tr>
+<th>安装来源</th>
+<th>如何更新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub CLI</td>
+<td>用 <code>gh skill update kook-net-bot --dry-run</code> 检查更新。若提示版本已固定，想继续使用 <code>master</code> 分支时可重新执行原安装命令。未固定版本时用 <a href="https://cli.github.com/manual/gh_skill_update"><code>gh skill update kook-net-bot</code></a> 更新</td>
+</tr>
+<tr>
+<td>Skills CLI</td>
+<td>用 <code>npx skills check</code> 检查更新，用 <code>npx skills update kook-net-bot</code> 更新</td>
+</tr>
+<tr>
+<td>手动复制</td>
+<td>比较仓库与本地的 Skill 目录，保留自己的修改后同步文件</td>
+</tr>
+</tbody>
+</table>
+<p>更新 Skill 不会更改项目引用的 NuGet 包。维护旧项目时请让 AI 核对实际引用的版本，用项目本身的编译和测试结果验证修改。</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/gehongyan/Kook.Net/blob/master/docs/guides/skill/intro.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Kook.Net (c) 2022-2026
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
